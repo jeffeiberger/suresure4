@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SureSure.ai">
+<meta name="theme-color" content="#0F9B8E">
+<title>SureSure.ai</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --o:#0F9B8E;--od:#0a6d63;--ol:#E1F5F3;--ol2:#5DCAA5;
+  --g:#27500A;--gl:#EAF3DE;
+  --r:#A32D2D;--rl:#FCEBEB;
+  --b:#0C447C;--bl:#E6F1FB;
+  --bd:#e0ddd5;--bg:#f5f4f1;--bg2:#faf9f7;
+  --t:#1a1a1a;--t2:#555;--t3:#999;
+  --safe-top:env(safe-area-inset-top);
+  --safe-bot:env(safe-area-inset-bottom);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);display:flex;flex-direction:column}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.active{display:flex}
+
+/* ── HEADER ── */
+.hdr{background:var(--o);color:#fff;padding:calc(var(--safe-top) + 14px) 18px 14px;flex-shrink:0}
+.hdr h1{font-size:17px;font-weight:600}.hdr p{font-size:12px;opacity:.8;margin-top:1px}
+.hdr-row{display:flex;align-items:center;justify-content:space-between}
+.hdr-back{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:0;line-height:1;margin-right:10px}
+
+/* ── SCROLL BODY ── */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--safe-bot) + 80px)}
+
+/* ── NAV ── */
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:0.5px solid var(--bd);display:flex;padding-bottom:var(--safe-bot);z-index:100;flex-shrink:0}
+.nb{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;font-family:inherit;color:var(--t3);font-size:10px;font-weight:500;transition:color .15s}
+.nb i{font-size:22px}.nb.active{color:var(--o)}
+
+/* ── CARDS ── */
+.card{background:#fff;border:0.5px solid var(--bd);border-radius:12px;margin:12px;overflow:hidden}
+.card-title{padding:13px 16px;border-bottom:0.5px solid var(--bd);font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+
+/* ── FORMS ── */
+.f{margin-bottom:14px}.f:last-child{margin-bottom:0}
+.f label{display:block;font-size:12px;color:var(--t2);margin-bottom:5px;font-weight:500}
+.f label .req{color:var(--r);margin-left:2px}
+.f input,.f select,.f textarea{width:100%;padding:11px 13px;border:0.5px solid var(--bd);border-radius:9px;font-size:16px;font-family:inherit;background:var(--bg2);color:var(--t);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--o);background:#fff}
+.f textarea{min-height:80px;resize:vertical}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+
+/* ── BUTTONS ── */
+.btn{padding:13px 20px;border-radius:11px;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit;border:0.5px solid var(--bd);background:#fff;color:var(--t);display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:10px;transition:all .15s;min-height:50px}
+.btn:last-child{margin-bottom:0}
+.btn:active{transform:scale(.97);opacity:.9}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--o);color:#fff;border-color:var(--o)}
+.btn.success{background:var(--gl);color:var(--g);border-color:#C0DD97}
+.btn.info{background:var(--bl);color:var(--b);border-color:#B5D4F4}
+.btn.danger{background:var(--rl);color:var(--r);border-color:#F7C1C1}
+.btn.sm{padding:9px 16px;font-size:14px;min-height:40px;width:auto;margin-bottom:0}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:5px;font-weight:600}
+.badge.done{background:var(--gl);color:var(--g)}
+.badge.needed{background:var(--rl);color:var(--r)}
+.badge.sent{background:var(--bl);color:var(--b)}
+.badge.warn{background:var(--ol);color:var(--od)}
+
+/* ── INSPECTOR LIST ── */
+.i-item{background:#fff;border:0.5px solid var(--bd);border-radius:11px;padding:14px 16px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .15s;margin:0 12px 8px}
+.i-item:active,.i-item.sel{background:var(--ol);border-color:var(--o)}
+.i-av{width:44px;height:44px;border-radius:50%;background:var(--ol);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:var(--o);flex-shrink:0}
+
+/* ── PROGRESS ── */
+.prog-wrap{margin:12px;background:#fff;border:0.5px solid var(--bd);border-radius:11px;padding:14px 16px}
+.prog-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px}
+.prog-row span:first-child{font-weight:500}
+.prog-row span:last-child{color:var(--o);font-weight:700}
+.prog-bg{background:var(--bg);border-radius:5px;height:9px;overflow:hidden}
+.prog-fill{height:100%;background:var(--o);border-radius:5px;transition:width .5s}
+
+/* ── INSPECTION FIELDS ── */
+.sec-hdr{padding:9px 18px 5px;font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;background:var(--bg)}
+.if-wrap{background:#fff;border-top:0.5px solid var(--bd);border-bottom:0.5px solid var(--bd);margin-bottom:8px}
+.ifield{border-bottom:0.5px solid var(--bd);padding:14px 16px}
+.ifield:last-child{border-bottom:none}
+.ifield-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.ifield-name{font-size:15px;font-weight:500;flex:1;margin-right:8px;line-height:1.3}
+.ifield-name .req{color:var(--r);margin-left:2px;font-size:12px}
+.ifield input,.ifield select,.ifield textarea{width:100%;padding:11px 13px;border:0.5px solid var(--bd);border-radius:9px;font-size:16px;font-family:inherit;background:var(--bg2);color:var(--t);outline:none;-webkit-appearance:none;appearance:none}
+.ifield input:focus,.ifield select:focus,.ifield textarea:focus{border-color:var(--o);background:#fff}
+.ifield textarea{min-height:70px;resize:vertical}
+.ifield select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.media-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mbtn{padding:9px 13px;font-size:13px;border-radius:9px;border:0.5px solid var(--bd);background:var(--bg2);cursor:pointer;color:var(--t2);font-family:inherit;display:flex;align-items:center;gap:5px;font-weight:500;transition:all .15s}
+.mbtn.rec{background:var(--rl);color:var(--r);border-color:#F7C1C1}
+.mbtn:active{opacity:.7}
+.photo-prev{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.photo-thumb{width:60px;height:60px;border-radius:8px;object-fit:cover;border:0.5px solid var(--bd)}
+.voice-note{font-size:12px;color:var(--t2);margin-top:7px;padding:7px 11px;background:var(--bg2);border-radius:7px;font-style:italic;display:flex;align-items:flex-start;gap:5px;line-height:1.5}
+.rating-row{display:flex;gap:10px;margin-top:5px}
+.rstar{width:46px;height:46px;border-radius:50%;border:0.5px solid var(--bd);background:var(--bg2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;color:var(--t2);transition:all .15s;font-weight:500}
+.rstar.on{background:var(--o);color:#fff;border-color:var(--o)}
+
+/* ── VOICE SCREEN ── */
+.voice-chat{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.voice-chat-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:85%;padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.55;word-break:break-word}
+.bubble.claude{background:var(--ol);color:var(--od);border:0.5px solid var(--ol2);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble.user{background:var(--o);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bubble.system{background:var(--bg2);color:var(--t3);font-size:12px;align-self:center;border-radius:10px;padding:6px 12px;text-align:center;border:0.5px solid var(--bd)}
+.bubble img{max-width:100%;border-radius:8px;margin-top:6px;display:block}
+.bubble.thinking{opacity:.6}
+.bubble.thinking::after{content:'...';animation:dots 1s steps(4,end) infinite}
+@keyframes dots{0%,100%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.voice-bar{background:#fff;border-top:0.5px solid var(--bd);padding:10px 12px calc(var(--safe-bot) + 10px);display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.voice-input-row{display:flex;gap:8px;align-items:center}
+.voice-status-pill{font-size:12px;color:var(--t3);text-align:center;padding:2px 0}
+.mic-big{width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;transition:all .2s}
+.mic-big.idle{background:var(--o);color:#fff}
+.mic-big.listening{background:var(--r);color:#fff;animation:pulse 1s ease-in-out infinite}
+.mic-big.thinking{background:var(--bd);color:var(--t3);cursor:not-allowed}
+.mic-big.speaking{background:var(--b);color:#fff}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.voice-action-row{display:flex;gap:8px}
+.voice-action-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:0.5px solid var(--bd);background:var(--bg2);color:var(--t2);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.voice-action-btn:active{background:var(--bg);transform:scale(.97)}
+.voice-action-btn.primary{background:var(--o);color:#fff;border-color:var(--o)}
+.progress-dots{display:flex;gap:5px;justify-content:center;padding:4px 0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--bd)}
+.dot.done{background:var(--g)}.dot.active{background:var(--o)}
+
+/* ── REVIEW ── */
+.rsh{padding:10px 16px;background:var(--bg2);border-bottom:0.5px solid var(--bd);font-size:11px;font-weight:600;color:var(--o);text-transform:uppercase;letter-spacing:.05em}
+.rrow{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 16px;border-bottom:0.5px solid var(--bd);gap:10px}
+.rrow:last-child{border-bottom:none}
+.rl{font-size:13px;color:var(--t2);flex-shrink:0;max-width:52%}
+.rv{font-size:13px;font-weight:500;text-align:right;word-break:break-word}
+.rv.good{color:var(--g)}.rv.bad{color:var(--r)}.rv.warn{color:var(--od)}
+.attn-item{padding:12px 16px;border-bottom:0.5px solid var(--bd);display:flex;gap:10px;align-items:flex-start}
+.attn-item:last-child{border-bottom:none}
+.pri{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700;flex-shrink:0;margin-top:2px}
+.pri.HIGH{background:var(--rl);color:var(--r)}.pri.MEDIUM{background:var(--ol);color:var(--od)}.pri.LOW{background:var(--gl);color:var(--g)}
+
+/* ── STEP FLOW ── */
+.steps{display:flex;align-items:center;padding:14px 16px;background:#fff;border-bottom:0.5px solid var(--bd)}
+.step{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
+.sc{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:0.5px solid var(--bd);background:#fff;color:var(--t3);transition:all .3s}
+.sc.active{background:var(--o);color:#fff;border-color:var(--o)}
+.sc.done{background:var(--gl);color:var(--g);border-color:#C0DD97}
+.sl{font-size:9px;color:var(--t3);text-align:center;line-height:1.3}
+.sline{flex:1;height:0.5px;background:var(--bd);max-width:28px}
+
+/* ── MISSING BANNER ── */
+.miss-banner{background:var(--rl);border:0.5px solid #F7C1C1;border-radius:11px;padding:13px 15px;margin:12px;display:flex;gap:10px;align-items:flex-start}
+.miss-banner i{color:var(--r);font-size:20px;flex-shrink:0;margin-top:1px}
+.miss-content{font-size:13px;color:var(--r);line-height:1.6}
+.miss-content strong{display:block;font-size:14px;margin-bottom:4px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(var(--safe-bot) + 80px);left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:11px 20px;border-radius:22px;font-size:13px;display:flex;align-items:center;gap:8px;z-index:999;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+
+/* ── MISC ── */
+.send-item{display:flex;align-items:center;gap:13px;padding:12px 16px;background:var(--bg2);border-radius:9px;border:0.5px solid var(--bd);margin-bottom:8px}
+.info-box{background:var(--bl);border:0.5px solid #B5D4F4;border-radius:11px;padding:13px 15px;margin:12px;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--b);line-height:1.6}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════════════════════════════════════ -->
+<div id="s-login" class="screen active">
+  <div style="background:var(--o);padding:calc(var(--safe-top) + 36px) 24px 32px;text-align:center;flex-shrink:0">
+    <img src="data:image/png;base64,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" alt="SureSure.ai" style="width:72px;height:72px;border-radius:16px;margin:0 auto 16px;display:block;object-fit:contain"/>
+    <h1 style="font-size:24px;font-weight:700;color:#fff;margin-bottom:5px">SureSure.ai</h1>
+    <p style="font-size:14px;color:rgba(255,255,255,.75)">Select your profile to begin</p>
+  </div>
+  <div class="scroll" style="padding-top:12px;padding-bottom:24px">
+    <div id="inspector-list"></div>
+    <div style="padding:0 12px;margin-top:4px">
+      <div id="add-inspector-collapsed">
+        <button class="btn" onclick="showAddInspector()"><i class="ti ti-plus"></i> Add new inspector</button>
+      </div>
+      <div id="add-inspector-form" style="display:none">
+        <div class="card" style="margin:0 0 10px"><div style="padding:16px">
+          <div style="font-size:14px;font-weight:500;margin-bottom:12px;color:var(--t)">New inspector</div>
+          <div class="f"><label>Full name<span style="color:var(--r)">*</span></label><input type="text" id="new-name" placeholder="Inspector full name" autocomplete="name"/></div>
+          <div class="f"><label>Email (receives copy of every report)</label><input type="email" id="new-email" placeholder="inspector@email.com" autocomplete="email"/></div>
+          <button class="btn primary" onclick="addInspector()"><i class="ti ti-check"></i> Save inspector</button>
+          <button class="btn" onclick="hideAddInspector()"><i class="ti ti-x"></i> Cancel</button>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══════════════════════════════════════════════════════ -->
+<div id="s-dashboard" class="screen">
+  <div class="hdr"><div class="hdr-row"><div><h1>Dashboard</h1><p id="dash-name">Welcome back</p></div><div id="dash-status"></div></div></div>
+  <div class="scroll">
+    <div style="padding:12px">
+      <button class="btn primary" style="font-size:18px;padding:18px;min-height:60px" onclick="startVoiceInspection()">
+        <i class="ti ti-microphone" style="font-size:22px"></i> Start voice inspection
+      </button>
+      <button class="btn" onclick="startManualInspection()"><i class="ti ti-clipboard-list"></i> Manual form entry</button>
+    </div>
+    <div id="recent-list"></div>
+  </div>
+  <nav class="nav">
+    <button class="nb active" id="nav-dashboard" onclick="showTab('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nb" id="nav-inspection" onclick="showTab('inspection')"><i class="ti ti-clipboard-list"></i>Form</button>
+    <button class="nb" id="nav-review" onclick="showTab('review')"><i class="ti ti-eye"></i>Review</button>
+    <button class="nb" id="nav-settings" onclick="showTab('settings')"><i class="ti ti-settings"></i>Settings</button>
+  </nav>
+</div>
+
+<!-- ══ VOICE INSPECTION ═══════════════════════════════════════════════ -->
+<div id="s-voice" class="screen">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="hdr-back" onclick="exitVoice()"><i class="ti ti-arrow-left"></i></button>
+      <div><h1>Voice Inspection</h1><p id="voice-section-label">Starting up...</p></div>
+      <div><span class="badge warn" id="voice-progress-badge">0%</span></div>
+    </div>
+  </div>
+  <div class="voice-chat">
+    <div class="progress-dots" id="section-dots" style="padding:8px 12px 4px;flex-shrink:0;background:var(--bg)"></div>
+    <div class="voice-chat-msgs" id="voice-msgs"></div>
+    <div class="voice-bar">
+      <div class="voice-status-pill" id="voice-status-pill">Tap the microphone to begin</div>
+      <div class="voice-input-row">
+        <button class="voice-action-btn" onclick="captureVoicePhoto()" title="Send a photo to Claude"><i class="ti ti-camera" style="font-size:20px"></i></button>
+        <button class="mic-big idle" id="mic-btn" onclick="toggleMic()"><i class="ti ti-microphone" id="mic-icon"></i></button>
+        <button class="voice-action-btn" onclick="checkVoiceMissing()" title="What am I missing?"><i class="ti ti-alert-circle" style="font-size:20px"></i></button>
+      </div>
+      <div class="voice-action-row">
+        <button class="voice-action-btn" onclick="typeVoiceInput()"><i class="ti ti-keyboard"></i> Type</button>
+        <button class="voice-action-btn" id="audio-toggle-btn" onclick="toggleAudio()"><i class="ti ti-volume-off" id="audio-icon"></i> Audio off</button>
+        <button class="voice-action-btn primary" onclick="finishVoiceInspection()"><i class="ti ti-check"></i> Finish</button>
+      </div>
+      <div class="voice-action-row">
+        <button class="voice-action-btn" onclick="showTab('inspection')" style="flex:2"><i class="ti ti-clipboard-list"></i> View / edit form</button>
+        <button class="voice-action-btn" onclick="showTab('review')"><i class="ti ti-eye"></i> Review</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MANUAL FORM ═════════════════════════════════════════════════════ -->
+<div id="s-inspection" class="screen">
+  <div class="hdr">
+    <div class="hdr-row">
+      <div style="flex:1"><h1>Inspection Form</h1><p id="form-veh-label">—</p></div>
+      <button class="btn sm" onclick="returnToVoice()" style="background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.3);font-size:12px;padding:7px 11px"><i class="ti ti-microphone"></i> Voice</button>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="prog-wrap">
+      <div class="prog-row"><span>Completion</span><span id="form-pct">0%</span></div>
+      <div class="prog-bg"><div class="prog-fill" id="form-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:8px"><div style="padding:16px">
+      <div style="font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">Vehicle identification</div>
+      <div class="f"><label>Make<span class="req">*</span></label><input type="text" id="v-make" placeholder="e.g. Airstream" oninput="autoSave()"/></div>
+      <div class="f"><label>Model<span class="req">*</span></label><input type="text" id="v-model" placeholder="e.g. 25FB Flying Cloud" oninput="autoSave()"/></div>
+      <div class="f"><label>Year<span class="req">*</span></label><input type="number" id="v-year" placeholder="e.g. 2023" oninput="autoSave()"/></div>
+      <div class="f"><label>VIN<span class="req">*</span></label><input type="text" id="v-vin" placeholder="Full VIN number" oninput="autoSave()"/></div>
+      <div class="f"><label>Length (ft)<span class="req">*</span></label><input type="text" id="v-length" placeholder="e.g. 25" oninput="autoSave()"/></div>
+      <div class="f"><label>GVWR (lbs)<span class="req">*</span></label><input type="text" id="v-gvwr" placeholder="e.g. 7300" oninput="autoSave()"/></div>
+      <button class="btn sm info" onclick="captureLabelPhoto()" style="margin-top:4px"><i class="ti ti-camera"></i> Photograph VIN label</button>
+    </div></div>
+    <div id="form-fields"></div>
+    <div style="padding:12px">
+      <button class="btn primary" onclick="completeForm()"><i class="ti ti-circle-check"></i> Inspection complete</button>
+      <button class="btn" onclick="checkFormMissing()"><i class="ti ti-alert-circle"></i> Check missing fields</button>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nb" id="nav-dashboard2" onclick="showTab('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nb active" id="nav-inspection2"><i class="ti ti-clipboard-list"></i>Form</button>
+    <button class="nb" id="nav-review2" onclick="showTab('review')"><i class="ti ti-eye"></i>Review</button>
+    <button class="nb" id="nav-settings2" onclick="showTab('settings')"><i class="ti ti-settings"></i>Settings</button>
+  </nav>
+</div>
+
+<!-- ══ REVIEW ══════════════════════════════════════════════════════════ -->
+<div id="s-review" class="screen">
+  <div class="hdr"><h1>Review & Validate</h1><p>Verify before sending</p></div>
+  <div class="scroll">
+    <div class="steps">
+      <div class="step"><div class="sc done" id="sr1"><i class="ti ti-check"></i></div><div class="sl">Inspection<br>done</div></div>
+      <div class="sline"></div>
+      <div class="step"><div class="sc active" id="sr2">2</div><div class="sl">Review<br>& edit</div></div>
+      <div class="sline"></div>
+      <div class="step"><div class="sc" id="sr3">3</div><div class="sl">Approve<br>& send</div></div>
+      <div class="sline"></div>
+      <div class="step"><div class="sc" id="sr4">4</div><div class="sl">Delivered</div></div>
+    </div>
+    <div id="miss-review" style="display:none" class="miss-banner">
+      <i class="ti ti-alert-circle"></i>
+      <div class="miss-content"><strong id="miss-label">Missing fields</strong><div id="miss-items"></div></div>
+    </div>
+    <div id="review-body"></div>
+    <div style="padding:12px">
+      <button class="btn primary" id="approve-btn" onclick="approveAndSend()"><i class="ti ti-send"></i> Approve & send report ↗</button>
+      <button class="btn" onclick="showTab('inspection')"><i class="ti ti-arrow-left"></i> Back to form</button>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nb" id="nav-dashboard3" onclick="showTab('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nb" id="nav-inspection3" onclick="showTab('inspection')"><i class="ti ti-clipboard-list"></i>Form</button>
+    <button class="nb active" id="nav-review3"><i class="ti ti-eye"></i>Review</button>
+    <button class="nb" id="nav-settings3" onclick="showTab('settings')"><i class="ti ti-settings"></i>Settings</button>
+  </nav>
+</div>
+
+<!-- ══ SENT ════════════════════════════════════════════════════════════ -->
+<div id="s-sent" class="screen">
+  <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center">
+    <div style="width:90px;height:90px;background:var(--gl);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px"><i class="ti ti-circle-check" style="font-size:48px;color:var(--g)"></i></div>
+    <h2 style="font-size:24px;font-weight:700;margin-bottom:8px">Report sent!</h2>
+    <p style="font-size:15px;color:var(--t2);line-height:1.6;margin-bottom:24px" id="sent-msg">Report emailed successfully.</p>
+    <div class="card" style="width:100%;text-align:left;margin:0 0 16px"><div style="padding:16px" id="sent-summary"></div></div>
+    <button class="btn primary" onclick="showTab('dashboard')"><i class="ti ti-home"></i> Back to dashboard</button>
+    <button class="btn" onclick="newInspection()"><i class="ti ti-plus"></i> New inspection</button>
+  </div>
+</div>
+
+<!-- ══ SETTINGS ════════════════════════════════════════════════════════ -->
+<div id="s-settings" class="screen">
+  <div class="hdr"><h1>Settings</h1><p>API keys & configuration</p></div>
+  <div class="scroll">
+    <div style="padding:12px">
+      <div class="card" style="margin:0 0 12px">
+        <div class="card-title"><i class="ti ti-robot"></i> Claude API (voice intelligence)</div>
+        <div style="padding:14px 16px">
+          <div class="f"><label>Anthropic API key</label><input type="password" id="s-claude-key" placeholder="sk-ant-api..." autocomplete="off"/></div>
+          <div style="font-size:12px;color:var(--t2);margin-top:-8px;line-height:1.6">Get yours at <strong>console.anthropic.com</strong> → API Keys. Stored only on this device.</div>
+        </div>
+      </div>
+      <div class="card" style="margin:0 0 12px">
+        <div class="card-title"><i class="ti ti-mail"></i> EmailJS (report delivery)</div>
+        <div style="padding:14px 16px">
+          <div class="f"><label>Public key</label><input type="text" id="s-ejs-pub" placeholder="glhRob1MEN6QNgOEb"/></div>
+          <div class="f"><label>Service ID</label><input type="text" id="s-ejs-svc" placeholder="service_yn79fyq"/></div>
+          <div class="f"><label>Template ID</label><input type="text" id="s-ejs-tpl" placeholder="template_jr6k073"/></div>
+        </div>
+      </div>
+      <div class="card" style="margin:0 0 12px">
+        <div class="card-title"><i class="ti ti-building"></i> Company & delivery</div>
+        <div style="padding:14px 16px">
+          <div class="f"><label>Company name</label><input type="text" id="s-company" placeholder="RV Inspection Services"/></div>
+          <div class="f"><label>Send all reports to</label><input type="email" id="s-to-email" value="jeff.eiberger@gmail.com"/></div>
+        </div>
+      </div>
+      <button class="btn primary" onclick="saveSettings()"><i class="ti ti-check"></i> Save settings</button>
+      <button class="btn" onclick="testEmail()"><i class="ti ti-wifi"></i> Test email delivery</button>
+      <div id="settings-result" style="display:none;margin-top:10px;padding:13px;border-radius:10px;font-size:13px;line-height:1.6"></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nb" id="nav-dashboard4" onclick="showTab('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nb" id="nav-inspection4" onclick="showTab('inspection')"><i class="ti ti-clipboard-list"></i>Form</button>
+    <button class="nb" id="nav-review4" onclick="showTab('review')"><i class="ti ti-eye"></i>Review</button>
+    <button class="nb active" id="nav-settings4"><i class="ti ti-settings"></i>Settings</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="photo-input" accept="image/*" multiple>
+<input type="file" id="label-input" accept="image/*" capture="environment">
+<input type="file" id="voice-photo-input" accept="image/*" capture="environment">
+
+<script>
+// ══ CONFIG (defaults — overridden by Settings) ══════════════════════════
+const CFG = {
+  claudeKey: '',
+  ejsPub: 'glhRob1MEN6QNgOEb',
+  ejsSvc: 'service_yn79fyq',
+  ejsTpl: 'template_jr6k073',
+  toEmail: 'jeff.eiberger@gmail.com',
+  company: 'RV Inspection Services'
+};
+
+// ══ INSPECTION TEMPLATE ════════════════════════════════════════════════
+const TMPL = [
+  {sec:'Exterior', fields:[
+    {id:'ext_overall',name:'Overall exterior condition',type:'select',req:true},
+    {id:'ext_glass',name:'Glass and windows',type:'select',req:true},
+    {id:'ext_roof',name:'Roof condition',type:'select',req:true},
+    {id:'ext_seals',name:'Seals and caulking',type:'select',req:true},
+    {id:'ext_hitch',name:'Hitch and coupler',type:'select',req:true},
+    {id:'ext_jacks',name:'Stabilizer jacks',type:'select',req:true},
+    {id:'ext_landing',name:'Landing gear',type:'select',req:true},
+    {id:'ext_awning',name:'Awning',type:'select',req:false},
+    {id:'ext_lights',name:'Exterior lights',type:'select',req:true},
+    {id:'ext_tanks',name:'Water and waste tanks',type:'select',req:true},
+    {id:'ext_propane',name:'Propane tanks',type:'select',req:true},
+    {id:'ext_photos',name:'Exterior photos taken',type:'text',req:true},
+    {id:'ext_notes',name:'Exterior notes',type:'textarea',req:false},
+  ]},
+  {sec:'Tires', fields:[
+    {id:'tire_fl',name:'Front left PSI',type:'number',req:true},
+    {id:'tire_fr',name:'Front right PSI',type:'number',req:true},
+    {id:'tire_rl',name:'Rear left PSI',type:'number',req:true},
+    {id:'tire_rr',name:'Rear right PSI',type:'number',req:true},
+    {id:'tire_cond',name:'Overall tire condition',type:'select',req:true},
+    {id:'tire_notes',name:'Tire notes',type:'textarea',req:false},
+  ]},
+  {sec:'Interior', fields:[
+    {id:'int_overall',name:'Overall interior condition',type:'select',req:true},
+    {id:'int_walls',name:'Walls and ceilings',type:'select',req:true},
+    {id:'int_floor',name:'Flooring',type:'select',req:true},
+    {id:'int_windows',name:'Windows and blinds',type:'select',req:true},
+    {id:'int_cabinets',name:'Cabinets and storage',type:'select',req:true},
+    {id:'int_doors',name:'Doors and latches',type:'select',req:true},
+    {id:'int_bedroom',name:'Bedroom condition',type:'select',req:true},
+    {id:'int_bathroom',name:'Bathroom condition',type:'select',req:true},
+    {id:'int_kitchen',name:'Kitchen and dining',type:'select',req:true},
+    {id:'int_photos',name:'Interior photos taken',type:'text',req:true},
+    {id:'int_notes',name:'Interior notes',type:'textarea',req:false},
+  ]},
+  {sec:'Appliances', fields:[
+    {id:'app_fridge',name:'Refrigerator',type:'select',req:true},
+    {id:'app_stove',name:'Stovetop',type:'select',req:true},
+    {id:'app_microwave',name:'Microwave / air fryer',type:'select',req:false},
+    {id:'app_tv',name:'Television',type:'select',req:false},
+    {id:'app_notes',name:'Appliance notes',type:'textarea',req:false},
+  ]},
+  {sec:'Mechanical', fields:[
+    {id:'mech_wh',name:'Water heater',type:'select',req:true},
+    {id:'mech_furnace',name:'Furnace / heating',type:'select',req:true},
+    {id:'mech_ac',name:'Air conditioning',type:'select',req:true},
+    {id:'mech_plumbing',name:'Plumbing',type:'select',req:true},
+    {id:'mech_propane',name:'Propane system',type:'select',req:true},
+    {id:'mech_gen',name:'Generator',type:'select',req:false},
+    {id:'mech_notes',name:'Mechanical notes',type:'textarea',req:false},
+  ]},
+  {sec:'Electrical', fields:[
+    {id:'elec_shore',name:'Shore power',type:'select',req:true},
+    {id:'elec_batt',name:'Battery system',type:'select',req:true},
+    {id:'elec_conv',name:'Converter / charger',type:'select',req:true},
+    {id:'elec_panel',name:'Breaker panel',type:'select',req:true},
+    {id:'elec_lights',name:'Interior lights',type:'select',req:true},
+    {id:'elec_notes',name:'Electrical notes',type:'textarea',req:false},
+  ]},
+  {sec:'Safety', fields:[
+    {id:'safe_ext',name:'Fire extinguisher',type:'select',req:true},
+    {id:'safe_co',name:'CO detector',type:'select',req:true},
+    {id:'safe_prop',name:'Propane detector',type:'select',req:true},
+    {id:'safe_smoke',name:'Smoke detector',type:'select',req:true},
+    {id:'safe_exit',name:'Emergency exit',type:'select',req:true},
+    {id:'safe_fa',name:'First aid kit',type:'select',req:false},
+  ]},
+  {sec:'Documentation', fields:[
+    {id:'doc_svc',name:'Service records',type:'select',req:false},
+    {id:'doc_warr',name:'Warranty status',type:'select',req:false},
+    {id:'doc_manual',name:'Owner manual present',type:'select',req:false},
+    {id:'doc_reg',name:'Registration present',type:'select',req:false},
+    {id:'doc_rating',name:'Overall condition rating (1-5)',type:'rating',req:true},
+    {id:'doc_notes',name:'General notes',type:'textarea',req:false},
+  ]},
+];
+
+const OPTS = ['Pass','Fail','N/A','Good','Fair','Poor','Functional','Not Functional','Present','Missing','Tested Good','Cannot Determine','Skipped','Not Provided','Not Tested','Expired'];
+
+// ══ STATE ══════════════════════════════════════════════════════════════
+let inspectors = JSON.parse(localStorage.getItem('rv_inspectors') || '[]');
+if (!inspectors.length) {
+  inspectors = [{id:'i1', name:'Jeff Iberger', email:'jeff.eiberger@gmail.com'}];
+  localStorage.setItem('rv_inspectors', JSON.stringify(inspectors));
+}
+let currentInspector = null;
+let CI = {vehicle:{}, data:{}, photos:{}, voice:{}, date: new Date().toISOString().split('T')[0]};
+let completed = JSON.parse(localStorage.getItem('rv_completed') || '[]');
+let currentPhotoField = null;
+let voiceHistory = []; // Claude conversation history
+let isListening = false;
+let recognition = null;
+let isSpeaking = false;
+let audioEnabled = false; // Audio OFF by default
+
+// ══ INIT ═══════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', function initApp(){
+  try {
+    const saved = localStorage.getItem('rv_cfg');
+    if (saved) Object.assign(CFG, JSON.parse(saved));
+    document.getElementById('s-claude-key').value = CFG.claudeKey;
+    document.getElementById('s-ejs-pub').value = CFG.ejsPub;
+    document.getElementById('s-ejs-svc').value = CFG.ejsSvc;
+    document.getElementById('s-ejs-tpl').value = CFG.ejsTpl;
+    document.getElementById('s-to-email').value = CFG.toEmail;
+    document.getElementById('s-company').value = CFG.company;
+    if (CFG.ejsPub) emailjs.init(CFG.ejsPub);
+    renderInspectorList();
+    // Auto-restore last used inspector
+    const lastId = localStorage.getItem('rv_last_inspector');
+    if (lastId) {
+      const found = inspectors.find(i => i.id === lastId);
+      if (found) {
+        currentInspector = found;
+        document.getElementById('dash-name').textContent = 'Welcome back, ' + found.name;
+        showScreen('dashboard');
+        renderDashboard();
+      }
+    }
+    checkRestoreWIP();
+  } catch(e) {
+    console.error('Init error:', e);
+  }
+});
+
+// ══ NAVIGATION ═════════════════════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showTab(tab) {
+  const map = {dashboard:'dashboard', inspection:'inspection', review:'review', settings:'settings'};
+  if (map[tab]) showScreen(map[tab]);
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('[id^="nav-'+tab+'"]').forEach(b => b.classList.add('active'));
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'inspection') {
+    // Sync CI data into form fields before showing
+    renderFormFields();
+    syncCItoForm();
+  }
+  if (tab === 'review') renderReview();
+}
+
+// Push CI data into form DOM inputs so voice-captured data shows in form
+function syncCItoForm() {
+  // Vehicle fields
+  ['make','model','year','vin','length','gvwr'].forEach(f => {
+    const el = document.getElementById('v-'+f);
+    if (el && CI.vehicle[f]) el.value = CI.vehicle[f];
+  });
+  const vl = document.getElementById('form-veh-label');
+  if (vl) vl.textContent = (CI.vehicle.year||'') + ' ' + (CI.vehicle.make||'') + ' ' + (CI.vehicle.model||'');
+  // Inspection data fields
+  TMPL.flatMap(s=>s.fields).forEach(f => {
+    if (!CI.data[f.id]) return;
+    const el = document.getElementById('inp-'+f.id);
+    if (!el) return;
+    if (el.tagName === 'SELECT') {
+      // Try to select matching option, or add it if not in list
+      let found = false;
+      for (let o of el.options) { if (o.value === CI.data[f.id]) { o.selected = true; found = true; break; } }
+      if (!found && CI.data[f.id]) {
+        const opt = document.createElement('option');
+        opt.value = CI.data[f.id]; opt.textContent = CI.data[f.id]; opt.selected = true;
+        el.appendChild(opt);
+      }
+    } else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      el.value = CI.data[f.id];
+    }
+    // Update badge
+    const badge = document.getElementById('badge-'+f.id);
+    if (badge && getStatus(f)) { badge.className='badge done'; badge.innerHTML='<i class="ti ti-check"></i> Done'; }
+  });
+  updateFormProgress();
+}
+
+// Build a summary of current CI state to inject into voice history when resuming
+function buildCurrentStateSummary() {
+  const v = CI.vehicle;
+  const d = CI.data;
+  const filled = [];
+  const missing = [];
+  if (v.make) filled.push('Make: ' + v.make);
+  if (v.model) filled.push('Model: ' + v.model);
+  if (v.year) filled.push('Year: ' + v.year);
+  if (v.vin) filled.push('VIN: ' + v.vin);
+  if (v.length) filled.push('Length: ' + v.length + ' ft');
+  if (v.gvwr) filled.push('GVWR: ' + v.gvwr + ' lbs');
+  TMPL.flatMap(s=>s.fields).forEach(f => {
+    if (d[f.id]) filled.push(f.name + ': ' + d[f.id]);
+    else if (f.req) missing.push(f.name);
+  });
+  let summary = 'CURRENT INSPECTION STATE (already collected — do not ask for these again):\n';
+  if (filled.length) summary += filled.join('\n') + '\n\n';
+  summary += 'STILL MISSING (required fields not yet collected):\n';
+  summary += (missing.length ? missing.join(', ') : 'None — all required fields complete!');
+  return summary;
+}
+
+// ══ INSPECTORS ═════════════════════════════════════════════════════════
+function renderInspectorList() {
+  document.getElementById('inspector-list').innerHTML = inspectors.map(i => `
+    <div class="i-item ${currentInspector&&currentInspector.id===i.id?'sel':''}" onclick="selectInspector('${i.id}')">
+      <div class="i-av">${i.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:500">${i.name}</div><div style="font-size:12px;color:var(--t2)">${i.email||'No email set'}</div></div>
+      <i class="ti ti-chevron-right" style="color:var(--t3)"></i>
+    </div>`).join('');
+}
+
+function selectInspector(id) {
+  currentInspector = inspectors.find(i => i.id === id);
+  document.getElementById('dash-name').textContent = 'Welcome, ' + currentInspector.name;
+  localStorage.setItem('rv_last_inspector', id);
+  showScreen('dashboard');
+  renderDashboard();
+}
+
+function showAddInspector() {
+  document.getElementById('add-inspector-collapsed').style.display = 'none';
+  document.getElementById('add-inspector-form').style.display = 'block';
+  setTimeout(() => {
+    const el = document.getElementById('add-inspector-form');
+    if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    const inp = document.getElementById('new-name');
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function hideAddInspector() {
+  document.getElementById('add-inspector-form').style.display = 'none';
+  document.getElementById('add-inspector-collapsed').style.display = 'block';
+}
+
+function addInspector() {
+  const name = document.getElementById('new-name').value.trim();
+  const email = document.getElementById('new-email').value.trim();
+  if (!name) { showToast('Please enter a name'); return; }
+  const insp = {id:'i'+Date.now(), name, email};
+  inspectors.push(insp);
+  localStorage.setItem('rv_inspectors', JSON.stringify(inspectors));
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-email').value = '';
+  hideAddInspector();
+  renderInspectorList();
+  // Scroll to top so user sees the new inspector in the list
+  const listEl = document.getElementById('inspector-list');
+  if (listEl) listEl.scrollIntoView({behavior:'smooth', block:'start'});
+  showToast(name + ' added — tap to select');
+}
+
+// ══ DASHBOARD ══════════════════════════════════════════════════════════
+function renderDashboard() {
+  const el = document.getElementById('recent-list');
+  if (!completed.length) {
+    el.innerHTML = '<div style="text-align:center;padding:28px;color:var(--t3)"><i class="ti ti-clipboard-off" style="font-size:40px;display:block;margin-bottom:10px;opacity:.3"></i>No inspections yet</div>';
+    return;
+  }
+  el.innerHTML = '<div style="padding:12px 16px 6px;font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em">Recent inspections</div>' +
+    completed.slice().reverse().slice(0,10).map(i => `
+    <div class="card" style="margin:0 12px 8px"><div style="padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500">${i.vehicle.year||''} ${i.vehicle.make||''} ${i.vehicle.model||''}</div>
+        <div style="font-size:12px;color:var(--t2)">VIN: ${i.vehicle.vin||'—'} · ${i.date}</div>
+        <div style="font-size:12px;color:var(--t2)">Inspector: ${i.inspector}</div>
+      </div>
+      <span class="badge sent"><i class="ti ti-circle-check"></i> Sent</span>
+    </div></div>`).join('');
+}
+
+// ══ VOICE INSPECTION ═══════════════════════════════════════════════════
+const SYSTEM_PROMPT = `You are an RV inspection assistant for SureSure.ai. You guide inspectors through a complete vehicle inspection via voice conversation.
+
+Your job:
+1. Collect all required inspection data through natural conversation
+2. Confirm each item back briefly after the inspector mentions it
+3. Track what has and hasn't been covered
+4. When inspector says "what am I missing" or similar — list all required items not yet collected
+5. Do NOT allow the inspector to finish until ALL required fields marked with * are collected
+6. When all required fields are done, say exactly: "All required fields are complete. Say GENERATE REPORT when ready."
+7. When inspector says "generate report" — output the structured data block
+
+REQUIRED FIELDS (* = mandatory):
+VEHICLE ID: Make*, Model*, Year*, VIN*, Length*, GVWR*
+EXTERIOR: Overall condition*, Glass/windows*, Roof*, Seals*, Hitch/coupler*, Stabilizer jacks*, Landing gear*, Awning, Exterior lights*, Water/waste tanks*, Propane tanks*, Photos taken*, Notes
+TIRES: Front left PSI*, Front right PSI*, Rear left PSI*, Rear right PSI*, Tire condition*, Notes
+INTERIOR: Overall condition*, Walls/ceilings*, Flooring*, Windows/blinds*, Cabinets*, Doors/latches*, Bedroom*, Bathroom*, Kitchen*, Photos taken*, Notes
+APPLIANCES: Refrigerator*, Stovetop*, Microwave/air fryer, TV, Notes
+MECHANICAL: Water heater*, Furnace*, AC*, Plumbing*, Propane system*, Generator, Notes
+ELECTRICAL: Shore power*, Batteries*, Converter*, Breaker panel*, Lights*, Notes
+SAFETY: Fire extinguisher*, CO detector*, Propane detector*, Smoke detector*, Emergency exit*, First aid kit, Notes
+DOCUMENTATION: Service records, Warranty, Owner manual, Registration, Overall rating 1-5*, General notes
+
+Be conversational and efficient. Work through sections in order but adapt naturally to what the inspector tells you. If they mention something out of order, capture it.
+
+When asked to GENERATE REPORT, output ONLY this block with real values:
+---INSPECTION DATA START---
+DATE: [date]
+INSPECTOR: [name]
+MAKE: [value]
+MODEL: [value]
+YEAR: [value]
+VIN: [value]
+LENGTH: [value] ft
+GVWR: [value] lbs
+EXT_OVERALL: [value]
+EXT_GLASS: [value]
+EXT_ROOF: [value]
+EXT_SEALS: [value]
+EXT_HITCH: [value]
+EXT_JACKS: [value]
+EXT_LANDING: [value]
+EXT_AWNING: [value]
+EXT_LIGHTS: [value]
+EXT_TANKS: [value]
+EXT_PROPANE: [value]
+EXT_PHOTOS: [value]
+EXT_NOTES: [value]
+TIRE_FL: [value] PSI
+TIRE_FR: [value] PSI
+TIRE_RL: [value] PSI
+TIRE_RR: [value] PSI
+TIRE_CONDITION: [value]
+TIRE_NOTES: [value]
+INT_OVERALL: [value]
+INT_WALLS: [value]
+INT_FLOOR: [value]
+INT_WINDOWS: [value]
+INT_CABINETS: [value]
+INT_DOORS: [value]
+INT_BEDROOM: [value]
+INT_BATHROOM: [value]
+INT_KITCHEN: [value]
+INT_PHOTOS: [value]
+INT_NOTES: [value]
+APP_FRIDGE: [value]
+APP_STOVE: [value]
+APP_MICROWAVE: [value]
+APP_TV: [value]
+APP_NOTES: [value]
+MECH_WATERHEATER: [value]
+MECH_FURNACE: [value]
+MECH_AC: [value]
+MECH_PLUMBING: [value]
+MECH_PROPANE: [value]
+MECH_GENERATOR: [value]
+MECH_NOTES: [value]
+ELEC_SHORE: [value]
+ELEC_BATTERIES: [value]
+ELEC_CONVERTER: [value]
+ELEC_PANEL: [value]
+ELEC_LIGHTS: [value]
+ELEC_NOTES: [value]
+SAFE_EXTINGUISHER: [value]
+SAFE_CO: [value]
+SAFE_PROPANE: [value]
+SAFE_SMOKE: [value]
+SAFE_EXIT: [value]
+SAFE_FIRSTAID: [value]
+DOC_SERVICE: [value]
+DOC_WARRANTY: [value]
+DOC_MANUAL: [value]
+DOC_REGISTRATION: [value]
+DOC_RATING: [value]
+DOC_NOTES: [value]
+---INSPECTION DATA END---`;
+
+const IMPORT_MAP = {
+  'MAKE':'make','MODEL':'model','YEAR':'year','VIN':'vin','LENGTH':'length','GVWR':'gvwr',
+  'EXT_OVERALL':'ext_overall','EXT_GLASS':'ext_glass','EXT_ROOF':'ext_roof','EXT_SEALS':'ext_seals',
+  'EXT_HITCH':'ext_hitch','EXT_JACKS':'ext_jacks','EXT_LANDING':'ext_landing','EXT_AWNING':'ext_awning',
+  'EXT_LIGHTS':'ext_lights','EXT_TANKS':'ext_tanks','EXT_PROPANE':'ext_propane','EXT_PHOTOS':'ext_photos','EXT_NOTES':'ext_notes',
+  'TIRE_FL':'tire_fl','TIRE_FR':'tire_fr','TIRE_RL':'tire_rl','TIRE_RR':'tire_rr','TIRE_CONDITION':'tire_cond','TIRE_NOTES':'tire_notes',
+  'INT_OVERALL':'int_overall','INT_WALLS':'int_walls','INT_FLOOR':'int_floor','INT_WINDOWS':'int_windows',
+  'INT_CABINETS':'int_cabinets','INT_DOORS':'int_doors','INT_BEDROOM':'int_bedroom','INT_BATHROOM':'int_bathroom',
+  'INT_KITCHEN':'int_kitchen','INT_PHOTOS':'int_photos','INT_NOTES':'int_notes',
+  'APP_FRIDGE':'app_fridge','APP_STOVE':'app_stove','APP_MICROWAVE':'app_microwave','APP_TV':'app_tv','APP_NOTES':'app_notes',
+  'MECH_WATERHEATER':'mech_wh','MECH_FURNACE':'mech_furnace','MECH_AC':'mech_ac',
+  'MECH_PLUMBING':'mech_plumbing','MECH_PROPANE':'mech_propane','MECH_GENERATOR':'mech_gen','MECH_NOTES':'mech_notes',
+  'ELEC_SHORE':'elec_shore','ELEC_BATTERIES':'elec_batt','ELEC_CONVERTER':'elec_conv',
+  'ELEC_PANEL':'elec_panel','ELEC_LIGHTS':'elec_lights','ELEC_NOTES':'elec_notes',
+  'SAFE_EXTINGUISHER':'safe_ext','SAFE_CO':'safe_co','SAFE_PROPANE':'safe_prop',
+  'SAFE_SMOKE':'safe_smoke','SAFE_EXIT':'safe_exit','SAFE_FIRSTAID':'safe_fa',
+  'DOC_SERVICE':'doc_svc','DOC_WARRANTY':'doc_warr','DOC_MANUAL':'doc_manual',
+  'DOC_REGISTRATION':'doc_reg','DOC_RATING':'doc_rating','DOC_NOTES':'doc_notes',
+};
+
+// ── VOICE STATE MACHINE ────────────────────────────────────────────────
+// States: idle | listening | thinking | speaking
+let voiceState = 'idle';
+
+function setMicState(state) {
+  voiceState = state;
+  const btn = document.getElementById('mic-btn');
+  const icon = document.getElementById('mic-icon');
+  const pill = document.getElementById('voice-status-pill');
+  if (!btn) return;
+  btn.className = 'mic-big ' + state;
+  btn.disabled = (state === 'thinking');
+  if (state === 'idle') {
+    icon.className = 'ti ti-microphone';
+    pill.textContent = 'Tap the microphone to speak';
+  } else if (state === 'listening') {
+    icon.className = 'ti ti-player-stop';
+    pill.textContent = 'Listening... tap to stop';
+  } else if (state === 'thinking') {
+    icon.className = 'ti ti-dots';
+    pill.textContent = 'Claude is thinking...';
+  } else if (state === 'speaking') {
+    icon.className = 'ti ti-volume';
+    pill.textContent = 'Claude is speaking... tap mic to interrupt';
+  }
+}
+
+function addBubble(role, content, imgSrc) {
+  const msgs = document.getElementById('voice-msgs');
+  if (!msgs) return;
+  const div = document.createElement('div');
+  div.className = 'bubble ' + role;
+  if (role === 'claude' && content === '...') { div.className += ' thinking'; div.textContent = 'Claude'; return msgs.appendChild(div), div; }
+  // Format content: bold **text**, line breaks
+  let html = content
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+  div.innerHTML = html;
+  if (imgSrc) { const img = document.createElement('img'); img.src = imgSrc; div.appendChild(img); }
+  msgs.appendChild(div);
+  div.scrollIntoView({behavior:'smooth', block:'end'});
+  return div;
+}
+
+function startVoiceInspection() {
+  if (!currentInspector) { showScreen('login'); return; }
+  if (!CFG.claudeKey) { showToast('Add your Anthropic API key in Settings first'); showTab('settings'); return; }
+
+  const isResume = Object.keys(CI.data).length > 0 || Object.keys(CI.vehicle).length > 0;
+
+  if (!isResume) {
+    CI = {vehicle:{}, data:{}, photos:{}, voice:{}, date: new Date().toISOString().split('T')[0]};
+    voiceHistory = [];
+  }
+
+  voiceState = 'idle';
+  showScreen('voice');
+  setMicState('idle');
+  renderSectionDots();
+  updateVoiceProgress();
+
+  const msgs = document.getElementById('voice-msgs');
+
+  if (isResume) {
+    // Resuming — don't clear chat, just add a resume marker and inject state
+    if (msgs && msgs.children.length === 0) {
+      addBubble('system', 'Resumed inspection · ' + new Date().toLocaleTimeString());
+    } else {
+      addBubble('system', 'Back in voice mode · ' + new Date().toLocaleTimeString());
+    }
+    // Inject current state into history so Claude knows what's filled
+    const stateSummary = buildCurrentStateSummary();
+    // Add as a system-style user message so Claude is aware without prompting
+    voiceHistory.push({role:'user', content: '[CONTEXT UPDATE] ' + stateSummary});
+    voiceHistory.push({role:'assistant', content: 'Got it — I can see what\'s been collected. I\'ll only ask for the missing items.'});
+    const missing = getMissing();
+    const firstName = currentInspector ? currentInspector.name.split(' ')[0] : 'there';
+    if (missing.length === 0) {
+      addBubble('claude', 'Welcome back, ' + firstName + '! All required fields are complete. Just say "generate report" whenever you\'re ready, or continue adding optional notes.');
+    } else {
+      addBubble('claude', 'Welcome back, ' + firstName + '! I can see what you\'ve already filled in. Still need: ' + missing.slice(0,5).map(f=>f.name).join(', ') + (missing.length > 5 ? ' and ' + (missing.length-5) + ' more' : '') + '. Tap the mic to continue.');
+    }
+  } else {
+    if (msgs) msgs.innerHTML = '';
+    addBubble('system', 'New inspection started · ' + new Date().toLocaleTimeString());
+    addBubble('claude', 'Hi ' + (currentInspector ? currentInspector.name.split(' ')[0] : 'there') + '! I\'m ready to guide you through the inspection. Tap the microphone and tell me the make, model, and year of the unit you\'re inspecting today. You can also take photos at any time using the camera button, and switch to the Form tab to fill things in manually.');
+  }
+}
+
+function newInspection() {
+  CI = {vehicle:{}, data:{}, photos:{}, voice:{}, date: new Date().toISOString().split('T')[0]};
+  voiceHistory = [];
+  localStorage.removeItem('rv_wip');
+  startVoiceInspection();
+}
+
+  // Sync any manually entered vehicle fields back to CI before returning
+  autoSave();
+  startVoiceInspection();
+}
+
+  if (voiceState === 'listening') { stopListening(); return; }
+  if (voiceState === 'thinking') return;
+  if (voiceState === 'speaking') { if (window.speechSynthesis) window.speechSynthesis.cancel(); setMicState('idle'); return; }
+  startListening();
+}
+
+function startListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { typeVoiceInput(); return; }
+
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.continuous = true;      // Stay on until user taps stop
+  recognition.interimResults = true;  // Show words as they're spoken
+
+  setMicState('listening');
+  isListening = true;
+
+  // Accumulate ALL spoken text across pauses
+  let accumulatedFinal = '';
+  let liveBubble = addBubble('user', '...');
+
+  recognition.onresult = e => {
+    let interimText = '';
+    // Walk all results — some may be final, some interim
+    for (let i = 0; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        // Only add to accumulated if not already there
+        const seg = e.results[i][0].transcript;
+        if (!accumulatedFinal.includes(seg.trim())) {
+          accumulatedFinal += (accumulatedFinal ? ' ' : '') + seg.trim();
+        }
+      } else {
+        interimText += e.results[i][0].transcript;
+      }
+    }
+    // Show full accumulated + current interim in live bubble
+    const displayed = (accumulatedFinal + (interimText ? ' ' + interimText : '')).trim();
+    if (liveBubble) liveBubble.textContent = displayed || '...';
+  };
+
+  recognition.onend = () => {
+    // onend fires when recognition stops — either by user tap or browser timeout
+    if (!isListening) {
+      // User tapped stop — send what we have
+      const toSend = accumulatedFinal.trim();
+      if (toSend) {
+        if (liveBubble) liveBubble.textContent = toSend;
+        processVoiceInput(toSend, null);
+      } else {
+        if (liveBubble) liveBubble.remove();
+        setMicState('idle');
+      }
+    } else {
+      // Browser auto-stopped due to pause — restart immediately to stay live
+      // This is the key fix: instead of stopping, we restart recognition
+      try {
+        recognition.start();
+      } catch(e) {
+        // If restart fails (e.g. already running), just continue
+        console.warn('Recognition restart skipped:', e.message);
+      }
+    }
+  };
+
+  recognition.onerror = e => {
+    if (e.error === 'no-speech') {
+      // Ignore no-speech — browser paused, restart will handle it via onend
+      return;
+    }
+    if (e.error === 'aborted') {
+      // We triggered this intentionally via stopListening — ignore
+      return;
+    }
+    // Real error — stop and show message
+    isListening = false;
+    if (liveBubble) liveBubble.remove();
+    setMicState('idle');
+    showToast('Mic error: ' + e.error + ' — tap to retry');
+  };
+
+  recognition.start();
+}
+
+function stopListening() {
+  // User tapped to stop — set flag FIRST so onend knows to send, not restart
+  isListening = false;
+  if (recognition) {
+    try { recognition.stop(); } catch(e) {}
+  }
+}
+
+function typeVoiceInput() {
+  const txt = prompt('Type your message to Claude:');
+  if (txt && txt.trim()) { addBubble('user', txt); processVoiceInput(txt, null); }
+}
+
+// ── PHOTO IN VOICE MODE ────────────────────────────────────────────────
+function captureVoicePhoto() {
+  document.getElementById('voice-photo-input').click();
+}
+
+// ── AUDIO TOGGLE ───────────────────────────────────────────────────────
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  const btn = document.getElementById('audio-toggle-btn');
+  const icon = document.getElementById('audio-icon');
+  if (!btn) return;
+  if (audioEnabled) {
+    btn.style.background='var(--gl)';btn.style.color='var(--g)';btn.style.borderColor='#C0DD97';
+    if (icon) icon.className='ti ti-volume';
+    btn.innerHTML='<i class="ti ti-volume" id="audio-icon"></i> Audio on';
+    showToast('Audio on');
+  } else {
+    btn.style.background='';btn.style.color='';btn.style.borderColor='';
+    btn.innerHTML='<i class="ti ti-volume-off" id="audio-icon"></i> Audio off';
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    showToast('Audio off');
+  }
+}
+
+// ── IMAGE COMPRESSION ──────────────────────────────────────────────────
+function compressImage(base64, maxKB) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      const MAX = 1200;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h*MAX/w); w = MAX; }
+        else { w = Math.round(w*MAX/h); h = MAX; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = 0.8, result;
+      do { result = canvas.toDataURL('image/jpeg', q); q -= 0.1; }
+      while (result.length * 0.75 > maxKB * 1024 && q > 0.2);
+      resolve(result.split(',')[1]);
+    };
+    img.onerror = () => resolve(base64); // fallback: send original
+    img.src = 'data:image/jpeg;base64,' + base64;
+  });
+}
+
+// ── AUTOSAVE ────────────────────────────────────────────────────────────
+function autosave() {
+  try {
+    localStorage.setItem('rv_wip', JSON.stringify({
+      vehicle: CI.vehicle, data: CI.data, date: CI.date, voice: CI.voice,
+      inspectorId: currentInspector ? currentInspector.id : null,
+      savedAt: Date.now()
+    }));
+  } catch(e) {}
+}
+
+function checkRestoreWIP() {
+  try {
+    const raw = localStorage.getItem('rv_wip');
+    if (!raw) return;
+    const wip = JSON.parse(raw);
+    if (Date.now() - wip.savedAt > 24*60*60*1000) { localStorage.removeItem('rv_wip'); return; }
+    if (Object.keys(wip.data||{}).length === 0) return;
+    const count = Object.keys(wip.data).length;
+    if (confirm(`Restore in-progress inspection? (${count} fields captured)`)) {
+      CI.vehicle = wip.vehicle || {};
+      CI.data = wip.data || {};
+      CI.date = wip.date || CI.date;
+      CI.voice = wip.voice || {};
+      if (wip.inspectorId) currentInspector = inspectors.find(i=>i.id===wip.inspectorId) || currentInspector;
+      showToast('Inspection restored — ' + count + ' fields recovered');
+    } else {
+      localStorage.removeItem('rv_wip');
+    }
+  } catch(e) {}
+}
+
+async function processVoiceInput(text, imageBase64) {
+  setMicState('thinking');
+  let compressedImg = null;
+  try {
+    if (imageBase64) compressedImg = await compressImage(imageBase64, 3500);
+  } catch(e) { compressedImg = null; }
+
+  // Build user message
+  const userContent = compressedImg
+    ? [{type:'image', source:{type:'base64', media_type:'image/jpeg', data:compressedImg}},
+       {type:'text', text: text || 'Analyze this RV photo. Extract any inspection-relevant data: VIN, GVWR, tire pressure specs, damage visible, overall condition, or any other details useful for an RV inspection report.'}]
+    : [{type:'text', text}];
+
+  // Add to full history
+  voiceHistory.push({role:'user', content: userContent});
+
+  // Build PRUNED history for API call — strip images from all but last message
+  const apiMessages = voiceHistory.map((msg, idx) => {
+    const isLast = idx === voiceHistory.length - 1;
+    if (!Array.isArray(msg.content) || isLast) return msg;
+    const textOnly = msg.content.filter(c => c.type === 'text');
+    return {...msg, content: textOnly.length ? textOnly : [{type:'text', text:'[image]'}]};
+  });
+
+  // Show thinking bubble
+  const msgs = document.getElementById('voice-msgs');
+  const thinkBubble = document.createElement('div');
+  thinkBubble.className = 'bubble claude thinking';
+  thinkBubble.textContent = 'Claude';
+  if (msgs) { msgs.appendChild(thinkBubble); thinkBubble.scrollIntoView({behavior:'smooth',block:'end'}); }
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': CFG.claudeKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({model:'claude-haiku-4-5-20251001', max_tokens:1024, system:SYSTEM_PROMPT, messages:apiMessages})
+    });
+    const data = await res.json();
+    if (thinkBubble.parentNode) thinkBubble.remove();
+    if (data.error) throw new Error(data.error.message);
+    const reply = data.content[0].text;
+
+    // Replace full image message in history with text-only to keep history lean
+    voiceHistory[voiceHistory.length-1] = {role:'user', content: text || '[photo]'};
+    voiceHistory.push({role:'assistant', content: reply});
+
+    if (reply.includes('---INSPECTION DATA START---')) {
+      const pre = reply.split('---INSPECTION DATA START---')[0].trim();
+      if (pre) addBubble('claude', pre);
+      addBubble('system', 'All data captured — loading your report...');
+      parseAndImportData(reply);
+    } else {
+      addBubble('claude', reply);
+    }
+
+    autosave();
+    updateVoiceProgress();
+
+    if (audioEnabled) { setMicState('speaking'); speak(reply, () => setMicState('idle')); }
+    else setMicState('idle');
+
+  } catch(e) {
+    if (thinkBubble.parentNode) thinkBubble.remove();
+    // Remove the failed message from history so conversation can continue
+    voiceHistory.pop();
+    const msg = e.message || 'Unknown error';
+    const hint = msg.includes('5 MB') || msg.includes('exceeds') ? ' Photo too large — try again with a closer crop.' :
+                 msg.includes('api-key') || msg.includes('auth') ? ' Check your API key in Settings.' : ' Tap mic to try again.';
+    addBubble('system', 'Error: ' + msg + hint);
+    setMicState('idle'); // Always re-enable mic
+    console.error('Claude API error:', e);
+  }
+}
+
+function speak(text, cb) {
+  if (!window.speechSynthesis) { if(cb)cb(); return; }
+  window.speechSynthesis.cancel();
+  let t = text.includes('---INSPECTION DATA START---')
+    ? (text.split('---INSPECTION DATA START---')[0].trim() || 'Inspection complete.')
+    : text;
+  if (t.length > 500) t = t.slice(0, 500) + '...';
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang='en-US'; u.rate=1.05;
+  u.onend = () => { if(cb)cb(); };
+  u.onerror = () => { if(cb)cb(); };
+  window.speechSynthesis.speak(u);
+}
+
+function checkVoiceMissing() {
+  addBubble('user', "What required fields am I still missing?");
+  processVoiceInput("What required fields am I still missing?", null);
+}
+
+function updateVoiceProgress() {
+  const req = TMPL.flatMap(s => s.fields).filter(f => f.req);
+  const done = req.filter(f => !!CI.data[f.id]).length;
+  const pct = Math.round(done/req.length*100);
+  const badge = document.getElementById('voice-progress-badge');
+  if (badge) { badge.textContent = pct+'%'; badge.className = 'badge '+(pct===100?'done':pct>50?'warn':'needed'); }
+  const label = document.getElementById('voice-section-label');
+  if (label) { const incomplete = TMPL.find(s => s.fields.some(f => f.req && !CI.data[f.id])); label.textContent = incomplete ? incomplete.sec + ' section' : 'All sections complete'; }
+  renderSectionDots();
+}
+
+function renderSectionDots() {
+  const el = document.getElementById('section-dots');
+  if (!el) return;
+  el.innerHTML = TMPL.map(s => {
+    const sReq = s.fields.filter(f=>f.req);
+    const sDone = sReq.filter(f=>!!CI.data[f.id]).length;
+    const cls = sReq.length === 0 ? '' : sDone===sReq.length ? 'done' : sDone>0 ? 'active' : '';
+    return `<div class="dot ${cls}" title="${s.sec}: ${sDone}/${sReq.length}"></div>`;
+  }).join('');
+}
+
+function parseAndImportData(text) {
+  const start = text.indexOf('---INSPECTION DATA START---');
+  const end = text.indexOf('---INSPECTION DATA END---');
+  if (start === -1 || end === -1) return;
+  const block = text.slice(start + 27, end).trim();
+  block.split('\n').forEach(line => {
+    const colon = line.indexOf(':');
+    if (colon === -1) return;
+    const key = line.slice(0, colon).trim();
+    const val = line.slice(colon + 1).trim();
+    if (!val || val === '[value]') return;
+    if (key === 'DATE') CI.date = val;
+    else if (key === 'MAKE') CI.vehicle.make = val;
+    else if (key === 'MODEL') CI.vehicle.model = val;
+    else if (key === 'YEAR') CI.vehicle.year = val;
+    else if (key === 'VIN') CI.vehicle.vin = val;
+    else if (key === 'LENGTH') CI.vehicle.length = val.replace(/ ft$/,'').trim();
+    else if (key === 'GVWR') CI.vehicle.gvwr = val.replace(/ lbs$/,'').trim();
+    else if (IMPORT_MAP[key]) CI.data[IMPORT_MAP[key]] = val.replace(/ PSI$/,'').trim();
+  });
+  autosave();
+  // Sync into form so both modes reflect latest data
+  syncCItoForm();
+  setTimeout(() => { renderReview(); showScreen('review'); showToast('All data captured — review your report!'); }, 2500);
+}
+
+function exitVoice() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (recognition) { try { recognition.stop(); } catch(e){} }
+  autosave();
+  showTab('dashboard');
+}
+
+function finishVoiceInspection() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (recognition) { try { recognition.stop(); } catch(e){} }
+  if (Object.keys(CI.data).length > 0 || Object.keys(CI.vehicle).length > 0) {
+    renderReview(); showScreen('review');
+  } else {
+    showTab('dashboard');
+  }
+}
+
+// ══ MANUAL FORM ═════════════════════════════════════════════════════════
+function startManualInspection() {
+  if (!currentInspector) { showScreen('login'); return; }
+  const isResume = Object.keys(CI.data).length > 0 || Object.keys(CI.vehicle).length > 0;
+  if (!isResume) {
+    CI = {vehicle:{}, data:{}, photos:{}, voice:{}, date: new Date().toISOString().split('T')[0]};
+    ['make','model','year','vin','length','gvwr'].forEach(f => { const el = document.getElementById('v-'+f); if(el) el.value=''; });
+  }
+  renderFormFields();
+  syncCItoForm();
+  showScreen('inspection');
+}
+
+function autoSave() {
+  CI.vehicle = {
+    make: document.getElementById('v-make').value,
+    model: document.getElementById('v-model').value,
+    year: document.getElementById('v-year').value,
+    vin: document.getElementById('v-vin').value,
+    length: document.getElementById('v-length').value,
+    gvwr: document.getElementById('v-gvwr').value
+  };
+  const vl = document.getElementById('form-veh-label');
+  if (vl) vl.textContent = (CI.vehicle.year||'') + ' ' + (CI.vehicle.make||'') + ' ' + (CI.vehicle.model||'');
+  autosave();
+}
+
+function captureLabelPhoto() { document.getElementById('label-input').click(); }
+document.getElementById('label-input').onchange = function() {
+  if (this.files.length) showToast('Label captured — fill in details below');
+  this.value = '';
+};
+
+// Voice mode photo handler — sends image to Claude for analysis
+document.getElementById('voice-photo-input').onchange = function() {
+  if (!this.files.length) return;
+  const file = this.files[0];
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    const base64 = dataUrl.split(',')[1];
+    // Show photo in chat
+    addBubble('user', 'Photo sent for analysis', dataUrl);
+    processVoiceInput('', base64);
+  };
+  reader.readAsDataURL(file);
+  this.value = '';
+};
+
+function renderFormFields() {
+  const c = document.getElementById('form-fields');
+  c.innerHTML = '';
+  TMPL.forEach(sec => {
+    const sh = document.createElement('div');
+    sh.className = 'sec-hdr'; sh.textContent = sec.sec; c.appendChild(sh);
+    const wrap = document.createElement('div');
+    wrap.className = 'if-wrap';
+    sec.fields.forEach(f => wrap.appendChild(makeFormField(f)));
+    c.appendChild(wrap);
+  });
+  updateFormProgress();
+}
+
+function makeFormField(f) {
+  const wrap = document.createElement('div');
+  wrap.className = 'ifield'; wrap.id = 'fw-' + f.id;
+  const top = document.createElement('div'); top.className = 'ifield-top';
+  top.innerHTML = `<div class="ifield-name">${f.name}${f.req?'<span class="req">*</span>':''}</div>
+    <span class="badge ${getStatus(f)?'done':'needed'}" id="badge-${f.id}">${getStatus(f)?'<i class="ti ti-check"></i> Done':'<i class="ti ti-clock"></i> Needed'}</span>`;
+  wrap.appendChild(top);
+
+  if (f.type === 'select') {
+    const sel = document.createElement('select'); sel.id = 'inp-' + f.id;
+    sel.innerHTML = '<option value="">Select...</option>' + OPTS.map(o => `<option ${CI.data[f.id]===o?'selected':''} value="${o}">${o}</option>`).join('');
+    sel.onchange = () => saveFormData(f.id, sel.value);
+    wrap.appendChild(sel);
+  } else if (f.type === 'number' || f.type === 'text') {
+    const inp = document.createElement('input'); inp.type = f.type; inp.id = 'inp-' + f.id;
+    inp.placeholder = f.type === 'number' ? 'Enter value' : 'Enter text';
+    inp.value = CI.data[f.id] || '';
+    inp.oninput = () => saveFormData(f.id, inp.value);
+    wrap.appendChild(inp);
+  } else if (f.type === 'textarea') {
+    const ta = document.createElement('textarea'); ta.id = 'inp-' + f.id;
+    ta.placeholder = 'Notes...'; ta.value = CI.data[f.id] || '';
+    ta.oninput = () => saveFormData(f.id, ta.value);
+    wrap.appendChild(ta);
+  } else if (f.type === 'rating') {
+    const row = document.createElement('div'); row.className = 'rating-row';
+    const cur = parseInt(CI.data[f.id]) || 0;
+    [1,2,3,4,5].forEach(n => {
+      const btn = document.createElement('button'); btn.className = 'rstar' + (cur >= n ? ' on' : '');
+      btn.textContent = n; btn.onclick = () => { saveFormData(f.id, String(n)); renderFormFields(); };
+      row.appendChild(btn);
+    });
+    wrap.appendChild(row);
+  } else if (f.type === 'photo') {
+    const photos = CI.photos[f.id] || [];
+    const prev = document.createElement('div'); prev.className = 'photo-prev'; prev.id = 'photos-' + f.id;
+    photos.forEach(p => { const img = document.createElement('img'); img.src = p; img.className = 'photo-thumb'; img.alt = 'photo'; prev.appendChild(img); });
+    if (photos.length) { const n = document.createElement('div'); n.className = 'voice-note'; n.innerHTML = `<i class="ti ti-check" style="color:var(--g)"></i> ${photos.length} photo(s) added`; wrap.appendChild(n); }
+    wrap.appendChild(prev);
+  }
+
+  if (f.type !== 'rating') {
+    const mr = document.createElement('div'); mr.className = 'media-row';
+    const vb = document.createElement('button'); vb.className = 'mbtn'; vb.innerHTML = '<i class="ti ti-microphone"></i> Voice';
+    vb.onclick = () => handleFieldVoice(f.id, vb); mr.appendChild(vb);
+    if (f.type === 'photo' || f.type === 'text' || f.type === 'textarea') {
+      const pb = document.createElement('button'); pb.className = 'mbtn'; pb.innerHTML = '<i class="ti ti-camera"></i> Photo';
+      pb.onclick = () => openPhotoCapture(f.id); mr.appendChild(pb);
+    }
+    wrap.appendChild(mr);
+  }
+  if (CI.voice[f.id]) { const vn = document.createElement('div'); vn.className = 'voice-note'; vn.innerHTML = `<i class="ti ti-microphone"></i> ${CI.voice[f.id]}`; wrap.appendChild(vn); }
+  return wrap;
+}
+
+function saveFormData(id, val) {
+  CI.data[id] = val; updateFormProgress();
+  autosave();
+  // Also update voice progress dots if voice screen was visited
+  updateVoiceProgress();
+  const f = getField(id); if (!f) return;
+  const badge = document.getElementById('badge-' + id);
+  if (badge) { const done = getStatus(f); badge.className = 'badge ' + (done?'done':'needed'); badge.innerHTML = done ? '<i class="ti ti-check"></i> Done' : '<i class="ti ti-clock"></i> Needed'; }
+}
+
+function updateFormProgress() {
+  const req = TMPL.flatMap(s => s.fields).filter(f => f.req);
+  const done = req.filter(f => getStatus(f)).length;
+  const pct = req.length ? Math.round(done/req.length*100) : 100;
+  const bar = document.getElementById('form-bar'); if (bar) bar.style.width = pct + '%';
+  const pctEl = document.getElementById('form-pct'); if (pctEl) pctEl.textContent = pct + '%';
+}
+
+function getField(id) { for (const s of TMPL) for (const f of s.fields) if (f.id === id) return f; return null; }
+function getStatus(f) {
+  if (!f.req) return true;
+  if (f.type === 'photo') return (CI.photos[f.id]||[]).length > 0;
+  return !!(CI.data[f.id]);
+}
+function getMissing() { return TMPL.flatMap(s => s.fields.filter(f => f.req && !getStatus(f))); }
+
+function checkFormMissing() {
+  const m = getMissing();
+  if (!m.length) { showToast('All required fields complete!'); return; }
+  showToast(m.length + ' required fields still needed');
+}
+
+function completeForm() {
+  renderReview(); showScreen('review'); showTab('review');
+}
+
+// ══ VOICE PER FIELD ════════════════════════════════════════════════════
+function handleFieldVoice(id, btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { const txt = prompt('Type your note:'); if(txt){CI.voice[id]=txt;saveFormData(id,txt);renderFormFields();} return; }
+  const rec = new SR(); rec.lang = 'en-US'; rec.continuous = false; rec.interimResults = false;
+  btn.className = 'mbtn rec'; btn.innerHTML = '<i class="ti ti-microphone-off"></i> Listening...';
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    CI.voice[id] = txt;
+    const inp = document.getElementById('inp-' + id);
+    if (inp && (inp.tagName==='INPUT'||inp.tagName==='TEXTAREA') && !inp.value) { inp.value = txt; saveFormData(id, txt); }
+    else saveFormData(id, txt);
+    btn.className = 'mbtn'; btn.innerHTML = '<i class="ti ti-microphone"></i> Voice';
+    renderFormFields();
+  };
+  rec.onerror = () => { btn.className = 'mbtn'; btn.innerHTML = '<i class="ti ti-microphone"></i> Voice'; };
+  rec.onend = () => { btn.className = 'mbtn'; btn.innerHTML = '<i class="ti ti-microphone"></i> Voice'; };
+  rec.start();
+}
+
+// ══ PHOTOS ══════════════════════════════════════════════════════════════
+function openPhotoCapture(id) { currentPhotoField = id; document.getElementById('photo-input').click(); }
+document.getElementById('photo-input').onchange = function() {
+  if (!this.files.length) return;
+  Array.from(this.files).forEach(file => {
+    const r = new FileReader(); r.onload = e => {
+      if (!CI.photos[currentPhotoField]) CI.photos[currentPhotoField] = [];
+      CI.photos[currentPhotoField].push(e.target.result);
+      saveFormData(currentPhotoField, '[photo]');
+      const prev = document.getElementById('photos-' + currentPhotoField);
+      if (prev) { const img = document.createElement('img'); img.src = e.target.result; img.className = 'photo-thumb'; img.alt = 'photo'; prev.appendChild(img); }
+    }; r.readAsDataURL(file);
+  }); this.value = '';
+};
+
+// ══ REVIEW ══════════════════════════════════════════════════════════════
+function scClass(v) {
+  if (['Pass','Good','Functional','Present','Tested Good','Excellent'].includes(v)) return 'good';
+  if (['Fail','Poor','Not Functional','Missing','Cannot Determine'].includes(v)) return 'bad';
+  if (['Fair','Skipped','N/A','Not Tested','Not Provided','Expired'].includes(v)) return 'warn';
+  return '';
+}
+
+function renderReview() {
+  const c = document.getElementById('review-body');
+  const v = CI.vehicle; const d = CI.data;
+  const missing = getMissing();
+
+  // Missing banner
+  const mb = document.getElementById('miss-review');
+  if (missing.length) {
+    mb.style.display = 'flex';
+    document.getElementById('miss-label').textContent = missing.length + ' required field' + (missing.length!==1?'s':'') + ' still missing:';
+    document.getElementById('miss-items').innerHTML = missing.map(f => '• ' + f.name).join('<br>');
+  } else { mb.style.display = 'none'; }
+
+  // Attention items
+  const attention = [];
+  ['fl','fr','rl','rr'].forEach((pos, i) => {
+    const psi = parseFloat(d['tire_'+pos]);
+    const lbl = ['Front left','Front right','Rear left','Rear right'][i];
+    if (psi && psi < 75) attention.push({priority:'HIGH', item: lbl+' tire — '+psi+' PSI', action:'Inspect for leak; inflate before use'});
+  });
+  if (d['ext_roof'] === 'Cannot Determine') attention.push({priority:'MEDIUM', item:'Roof not inspected', action:'Schedule with ladder access'});
+  if (!d['safe_fa'] || d['safe_fa'] === 'Missing') attention.push({priority:'LOW', item:'First aid kit', action:'Add to unit'});
+  missing.forEach(f => attention.push({priority:'MEDIUM', item:f.name+' incomplete', action:'Complete before approving'}));
+
+  const req = TMPL.flatMap(s=>s.fields).filter(f=>f.req);
+  const done = req.filter(f=>getStatus(f)).length;
+  const pct = Math.round(done/req.length*100);
+  const pc = pct>=90?'var(--g)':pct>=70?'var(--o)':'var(--r)';
+
+  let html = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:var(--bg)">
+    <div style="background:#fff;border:0.5px solid var(--bd);border-radius:10px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:700;color:${pc}">${pct}%</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Completion</div></div>
+    <div style="background:var(--gl);border-radius:10px;padding:12px;text-align:center"><div style="font-size:13px;font-weight:600;color:var(--g)">${d['doc_rating']?d['doc_rating']+'/5':'—'}</div><div style="font-size:10px;color:var(--g);margin-top:2px">Rating</div></div>
+    <div style="background:${attention.length?'var(--rl)':'var(--gl)'};border-radius:10px;padding:12px;text-align:center"><div style="font-size:13px;font-weight:600;color:${attention.length?'var(--r)':'var(--g)'}">${attention.length} item${attention.length!==1?'s':''}</div><div style="font-size:10px;color:${attention.length?'var(--r)':'var(--g)'};margin-top:2px">Attention</div></div>
+  </div>`;
+
+  html += `<div class="card" style="margin:0 12px 12px"><div class="rsh">Vehicle identification</div>`;
+  [['Make',v.make],['Model',v.model],['Year',v.year],['VIN',v.vin],['Length',v.length?v.length+' ft':''],['GVWR',v.gvwr?v.gvwr+' lbs':''],
+   ['Inspector',currentInspector?currentInspector.name:'—'],['Date',CI.date]].forEach(([l,val]) => {
+    html += `<div class="rrow"><span class="rl">${l}</span><span class="rv">${val||'—'}</span></div>`;
+  }); html += `</div>`;
+
+  if (attention.length) {
+    html += `<div class="card" style="margin:0 12px 12px"><div class="rsh" style="color:var(--r)">⚠ Attention required</div>`;
+    attention.forEach(a => { html += `<div class="attn-item"><span class="pri ${a.priority}">${a.priority}</span><div><div style="font-size:13px;font-weight:500">${a.item}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${a.action}</div></div></div>`; });
+    html += `</div>`;
+  }
+
+  TMPL.forEach(sec => {
+    html += `<div class="card" style="margin:0 12px 12px"><div class="rsh">${sec.sec}</div>`;
+    sec.fields.forEach(f => {
+      let val = d[f.id] || '';
+      if (f.type === 'photo') val = (CI.photos[f.id]||[]).length > 0 ? CI.photos[f.id].length+' photo(s)' : 'No photos';
+      const empty = !val && f.req;
+      html += `<div class="rrow"><span class="rl">${f.name}${f.req?'*':''}</span><span class="rv ${empty?'bad':scClass(val)}">${val||(f.req?'⚠ Missing':'—')}</span></div>`;
+    }); html += `</div>`;
+  });
+
+  c.innerHTML = html;
+  c._attention = attention;
+}
+
+// ══ SEND ════════════════════════════════════════════════════════════════
+async function approveAndSend() {
+  const key = CFG.ejsPub; const svc = CFG.ejsSvc; const tpl = CFG.ejsTpl;
+  const toEmail = CFG.toEmail; const company = CFG.company;
+  const inspEmail = currentInspector ? currentInspector.email : '';
+  const btn = document.getElementById('approve-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> Sending...';
+  const v = CI.vehicle; const d = CI.data;
+  const attention = document.getElementById('review-body')._attention || [];
+  const subject = `RV Inspection — ${v.year} ${v.make} ${v.model} — ${CI.date}`;
+
+  // Build CSV
+  const csvH = ['Date','Inspector','Make','Model','Year','VIN','Length','GVWR',
+    ...TMPL.flatMap(s=>s.fields.filter(f=>f.type!=='photo'&&f.type!=='textarea').map(f=>f.name)),'Attention Items'];
+  const csvV = [CI.date,currentInspector?currentInspector.name:'',v.make,v.model,v.year,v.vin,v.length,v.gvwr,
+    ...TMPL.flatMap(s=>s.fields.filter(f=>f.type!=='photo'&&f.type!=='textarea').map(f=>d[f.id]||'')),
+    attention.map(a=>a.priority+': '+a.item).join(' | ')];
+  const csv = [csvH,csvV].map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+
+  const scColor = v => {
+    if (['Pass','Good','Functional','Present','Tested Good','Excellent'].includes(v)) return '#27500A';
+    if (['Fail','Poor','Not Functional','Missing'].includes(v)) return '#A32D2D';
+    return '#633806';
+  };
+
+  const emailHTML = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:680px;margin:0 auto;color:#1a1a1a">
+  <div style="background:#0F9B8E;color:#fff;padding:20px 24px;border-radius:10px 10px 0 0">
+    <div style="font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${company}</div>
+    <h1 style="font-size:18px;font-weight:600;margin:0 0 6px">RV Inspection Report</h1>
+    <p style="font-size:12px;opacity:.85;margin:2px 0">${v.year} ${v.make} ${v.model} · VIN: ${v.vin} · ${CI.date}</p>
+    <p style="font-size:12px;opacity:.85;margin:2px 0">Inspector: ${currentInspector?currentInspector.name:'—'} · ${v.length} ft · GVWR: ${v.gvwr} lbs</p>
+  </div>
+  <div style="padding:20px 24px;background:#fff;border:1px solid #e0ddd5;border-top:none;border-radius:0 0 10px 10px">
+    ${attention.length?`<div style="background:#FCEBEB;border:1px solid #F7C1C1;border-radius:8px;padding:14px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:600;color:#A32D2D;margin-bottom:8px">⚠ ${attention.length} item${attention.length!==1?'s':''} requiring attention</div>
+      ${attention.map(a=>`<div style="display:flex;gap:8px;margin-bottom:6px"><span style="font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;background:${a.priority==='HIGH'?'#FCEBEB':a.priority==='MEDIUM'?'#E1F5F3':'#EAF3DE'};color:${a.priority==='HIGH'?'#A32D2D':a.priority==='MEDIUM'?'#633806':'#27500A'}">${a.priority}</span><div><div style="font-size:13px;font-weight:500">${a.item}</div><div style="font-size:12px;color:#666">${a.action}</div></div></div>`).join('')}</div>`:''}
+    ${TMPL.map(sec=>`
+      <h2 style="font-size:12px;color:#0F9B8E;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e0ddd5;padding-bottom:6px;margin:16px 0 8px">${sec.sec}</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:6px">
+      ${sec.fields.map((f,i)=>{let val=d[f.id]||'';if(f.type==='photo')val=(CI.photos[f.id]||[]).length>0?CI.photos[f.id].length+' photo(s)':'No photos';
+        return`<tr style="background:${i%2?'#fff':'#faf9f7'}"><td style="padding:5px 8px;color:#666;width:50%">${f.name}${f.req?'*':''}</td><td style="padding:5px 8px;font-weight:500;color:${val?scColor(val):'#A32D2D'}">${val||(f.req?'⚠ Missing':'—')}</td></tr>`;}).join('')}
+      </table>`).join('')}
+    <h2 style="font-size:12px;color:#0F9B8E;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e0ddd5;padding-bottom:6px;margin:16px 0 8px">CSV data</h2>
+    <pre style="font-size:11px;background:#faf9f7;padding:12px;border-radius:8px;border:1px solid #e0ddd5;overflow-x:auto;white-space:pre-wrap">${csv}</pre>
+  </div></div>`;
+
+  try {
+    emailjs.init(key);
+    await emailjs.send(svc, tpl, {to_email: toEmail, subject, message: emailHTML});
+    if (inspEmail && inspEmail !== toEmail) {
+      await emailjs.send(svc, tpl, {to_email: inspEmail, subject: '[Your copy] ' + subject, message: emailHTML});
+    }
+    completed.push({id:'insp-'+Date.now(), date:CI.date, inspector:currentInspector?currentInspector.name:'', vehicle:{...v}});
+    localStorage.setItem('rv_completed', JSON.stringify(completed));
+    document.getElementById('sent-msg').textContent = 'Report emailed to ' + toEmail + (inspEmail&&inspEmail!==toEmail?' and '+inspEmail:'') + '.';
+    document.getElementById('sent-summary').innerHTML = `<div style="font-size:14px;font-weight:500;margin-bottom:6px">${v.year} ${v.make} ${v.model}</div><div style="font-size:13px;color:var(--t2)">VIN: ${v.vin}<br>Inspector: ${currentInspector?currentInspector.name:'—'}<br>Date: ${CI.date}</div>`;
+    ['sr3','sr4'].forEach(id => { const el=document.getElementById(id); if(el){el.className='sc done';el.innerHTML='<i class="ti ti-check"></i>';} });
+    showScreen('sent');
+    showToast('Report sent successfully!');
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-send"></i> Approve & send report ↗';
+    showToast('Send failed — check Settings tab');
+    console.error(e);
+  }
+}
+
+// ══ SETTINGS ════════════════════════════════════════════════════════════
+function saveSettings() {
+  CFG.claudeKey = document.getElementById('s-claude-key').value.trim();
+  CFG.ejsPub = document.getElementById('s-ejs-pub').value.trim();
+  CFG.ejsSvc = document.getElementById('s-ejs-svc').value.trim();
+  CFG.ejsTpl = document.getElementById('s-ejs-tpl').value.trim();
+  CFG.toEmail = document.getElementById('s-to-email').value.trim();
+  CFG.company = document.getElementById('s-company').value.trim();
+  localStorage.setItem('rv_cfg', JSON.stringify(CFG));
+  if (CFG.ejsPub) emailjs.init(CFG.ejsPub);
+  showToast('Settings saved');
+}
+
+async function testEmail() {
+  const key = document.getElementById('s-ejs-pub').value || CFG.ejsPub;
+  const svc = document.getElementById('s-ejs-svc').value || CFG.ejsSvc;
+  const tpl = document.getElementById('s-ejs-tpl').value || CFG.ejsTpl;
+  const to = document.getElementById('s-to-email').value || CFG.toEmail;
+  const r = document.getElementById('settings-result');
+  r.style.display = 'block'; r.style.background = '#E1F5F3'; r.style.color = '#633806';
+  r.innerHTML = '<i class="ti ti-loader"></i> Sending test...';
+  try {
+    emailjs.init(key);
+    await emailjs.send(svc, tpl, {to_email: to, subject: 'SureSure.ai — Test Email', message: '<p>Your SureSure.ai app is configured correctly and ready to use.</p>'});
+    r.style.background = '#EAF3DE'; r.style.color = '#27500A';
+    r.innerHTML = '<i class="ti ti-circle-check"></i> Test sent to ' + to + '! Check your inbox.';
+  } catch(e) {
+    r.style.background = '#FCEBEB'; r.style.color = '#A32D2D';
+    r.innerHTML = '<i class="ti ti-x"></i> Failed: ' + JSON.stringify(e);
+  }
+}
+
+// ══ UTILS ════════════════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
